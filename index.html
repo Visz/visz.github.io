@@ -3,7 +3,7 @@
   <head>
     <meta charset="UTF-8" />
     <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-    <title>Felix Boulier - Software Engineer</title>
+    <title>Felix Boulier - Data Analyst</title>
     <script src="https://cdn.tailwindcss.com"></script>
     <link rel="preconnect" href="https://fonts.googleapis.com" />
     <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
@@ -29,7 +29,7 @@
           background: #3b82f6;
           border: 2px solid white;
       }
-      .timeline-line::before {
+      .timeline-line::after {
           content: '';
           position: absolute;
           left: -33px;
@@ -38,7 +38,60 @@
           height: calc(100% - 24px);
           background: #e5e7eb;
       }
+
+      /* Dark theme: overrides the light utility classes when <html> has .dark */
+      body, header, section, footer { transition: background-color .2s, color .2s, border-color .2s; }
+      html.dark { color-scheme: dark; }
+      html.dark body { color: #e5e7eb; }
+      html.dark .bg-gray-50 { background-color: #0f172a; }
+      html.dark .bg-white { background-color: #1e293b; }
+      html.dark .bg-gray-200 { background-color: #334155; }
+      html.dark .bg-blue-100 { background-color: #1e3a8a; }
+      html.dark .text-blue-800 { color: #bfdbfe; }
+      html.dark .text-gray-900 { color: #f8fafc; }
+      html.dark .text-gray-700 { color: #cbd5e1; }
+      html.dark .text-gray-600 { color: #94a3b8; }
+      html.dark .text-secondary { color: #94a3b8; }
+      html.dark .border-gray-200,
+      html.dark .border-gray-300,
+      html.dark .border-t { border-color: #334155; }
+      html.dark .hover\:bg-gray-50:hover { background-color: #334155; }
+      html.dark .shadow-sm { box-shadow: 0 1px 2px rgba(0,0,0,.5); }
+      html.dark .timeline-dot::before { border-color: #1e293b; }
+      html.dark .timeline-line::after { background: #334155; }
+
+      .toggles { position: fixed; top: 1rem; right: 1rem; z-index: 50; display: flex; gap: .5rem; }
+      .toggle {
+          width: 2.75rem; height: 2.75rem; border-radius: 9999px;
+          display: flex; align-items: center; justify-content: center;
+          font-size: 1.25rem; font-weight: 600; cursor: pointer;
+          background: #ffffff; color: #1f2937; border: 1px solid #e5e7eb;
+          box-shadow: 0 2px 6px rgba(0,0,0,.12);
+      }
+      .toggle:hover { border-color: #3b82f6; }
+      #lang-toggle { font-size: .875rem; }
+      html.dark .toggle { background: #1e293b; color: #e5e7eb; border-color: #334155; }
+      html.dark #theme-toggle { color: #fbbf24; }
+      #theme-toggle .ri-sun-line { display: none; }
+      html.dark #theme-toggle .ri-sun-line { display: inline; }
+      html.dark #theme-toggle .ri-moon-line { display: none; }
+
+      /* Bilingual content: only the current language is shown */
+      html[lang="en"] [data-lang="fr"],
+      html[lang="fr"] [data-lang="en"] { display: none !important; }
     </style>
+    <script>
+      // Apply the saved theme and language (or the browser's preference) before first paint.
+      (function () {
+        var root = document.documentElement;
+        var saved = localStorage.getItem("theme");
+        var dark = saved ? saved === "dark" : window.matchMedia("(prefers-color-scheme: dark)").matches;
+        if (dark) root.classList.add("dark");
+        var lang = localStorage.getItem("lang") ||
+          ((navigator.language || "").toLowerCase().indexOf("fr") === 0 ? "fr" : "en");
+        root.lang = lang;
+      })();
+    </script>
     <script>
       tailwind.config = {
         theme: {
@@ -65,6 +118,25 @@
     </script>
   </head>
   <body class="bg-gray-50 min-h-screen">
+    <div class="toggles">
+      <button id="lang-toggle" class="toggle" type="button" aria-label="Switch language / Changer de langue" title="Switch language / Changer de langue">
+        <span data-lang="en">FR</span><span data-lang="fr">EN</span>
+      </button>
+      <button id="theme-toggle" class="toggle" type="button" aria-label="Toggle dark mode" title="Toggle dark mode">
+        <i class="ri-moon-line"></i><i class="ri-sun-line"></i>
+      </button>
+    </div>
+    <script>
+      document.getElementById("theme-toggle").addEventListener("click", function () {
+        var dark = document.documentElement.classList.toggle("dark");
+        localStorage.setItem("theme", dark ? "dark" : "light");
+      });
+      document.getElementById("lang-toggle").addEventListener("click", function () {
+        var root = document.documentElement;
+        root.lang = root.lang === "fr" ? "en" : "fr";
+        localStorage.setItem("lang", root.lang);
+      });
+    </script>
     <div class="max-w-5xl mx-auto px-4 py-12">
       <header class="bg-white rounded-lg shadow-sm p-8 mb-8">
         <div class="flex items-center gap-8">
@@ -75,27 +147,15 @@
           />
           <div class="flex-1">
             <h1 class="text-4xl font-bold text-gray-900">Felix Boulier</h1>
-            <p class="text-xl text-secondary mt-2">Senior Software Engineer</p>
-            <div class="flex gap-4 mt-6">
-              <a
-                href="#"
-                class="inline-flex items-center gap-2 px-4 py-2 bg-primary text-white rounded-button hover:bg-blue-600 transition cursor-pointer"
-              >
-                <i
-                  class="ri-download-line w-5 h-5 flex items-center justify-center"
-                ></i>
-                Download CV
-              </a>
-              <a
-                href="mailto:john.anderson@email.com"
-                class="inline-flex items-center gap-2 px-4 py-2 border border-gray-300 rounded-button hover:bg-gray-50 transition cursor-pointer"
-              >
-                <i
-                  class="ri-mail-line w-5 h-5 flex items-center justify-center"
-                ></i>
-                Contact Me
-              </a>
-            </div>
+            <p class="text-xl text-secondary mt-2">Data Analyst · CPAM, France</p>
+            <p class="text-gray-600 mt-3" data-lang="en">
+              9 years of in-house experience in campaign targeting, performance
+              analysis, network coordination and internal tooling.
+            </p>
+            <p class="text-gray-600 mt-3" data-lang="fr">
+              9&nbsp;ans d’expérience en interne&nbsp;: ciblage de campagnes,
+              analyse de performance, animation de réseau et outils internes.
+            </p>
           </div>
         </div>
       </header>
@@ -103,97 +163,133 @@
       <div class="grid grid-cols-3 gap-8">
         <div class="col-span-2">
           <section class="bg-white rounded-lg shadow-sm p-8 mb-8">
-            <h2 class="text-2xl font-semibold mb-6">About Me</h2>
-            <p class="text-gray-600 leading-relaxed">
-              Experienced software engineer with over 9 years of expertise in
-              full-stack development, specializing in building scalable web
-              applications and microservices. Passionate about clean code,
-              performance optimization, and mentoring junior developers.
-              Currently focused on cloud-native technologies and distributed
-              systems.
+            <h2 class="text-2xl font-semibold mb-6"><span data-lang="en">About Me</span><span data-lang="fr">À propos</span></h2>
+            <p class="text-gray-600 leading-relaxed" data-lang="en">
+              Data analyst at the CPAM (French Health Insurance) for 9 years.
+              I build the queries that target insured people and employers for
+              multichannel campaigns (email, SMS, voice messages, postal mail
+              and PDF documents in the ameli account), then measure how those
+              campaigns perform. I also lead a team, coordinate an internal
+              network of correspondents, and build the tools we were missing:
+              from the internal intranet site to Python scripts that keep
+              employer contact data reliable.
+            </p>
+            <p class="text-gray-600 leading-relaxed" data-lang="fr">
+              Data analyst à la CPAM (Assurance Maladie) depuis 9&nbsp;ans. Je
+              conçois les requêtes de ciblage des assurés et des employeurs pour
+              les campagnes multicanales (emailing, SMS, messages vocaux,
+              courrier et PDF déposés dans le compte ameli), puis j’en mesure
+              l’efficacité. J’encadre aussi une équipe, j’anime un réseau
+              interne de correspondants et je développe les outils qui nous
+              manquaient&nbsp;: du site intranet aux scripts Python qui
+              fiabilisent les données de contact des employeurs.
             </p>
           </section>
 
           <section class="bg-white rounded-lg shadow-sm p-8 mb-8">
-            <h2 class="text-2xl font-semibold mb-6">Work Experience</h2>
+            <h2 class="text-2xl font-semibold mb-6"><span data-lang="en">Work Experience</span><span data-lang="fr">Expérience professionnelle</span></h2>
             <div class="relative pl-8">
               <div class="mb-8 relative timeline-dot timeline-line">
-                <h3 class="text-lg font-semibold">Senior Software Engineer</h3>
-                <p class="text-secondary">
-                  TechCorp Solutions • 2021 - Present
-                </p>
-                <ul class="mt-4 text-gray-600 list-disc pl-4">
+                <h3 class="text-lg font-semibold">Data Analyst</h3>
+                <p class="text-secondary"><span data-lang="en">CPAM · 9 years · Present</span><span data-lang="fr">CPAM · 9&nbsp;ans · Aujourd’hui</span></p>
+                <ul class="mt-4 text-gray-600 list-disc pl-4 space-y-1" data-lang="en">
                   <li>
-                    Led the development of a microservices-based e-commerce
-                    platform
+                    Write targeting queries for multichannel campaigns: emailing,
+                    SMS, voice messages, postal mail and PDF documents pushed to
+                    the ameli account
                   </li>
-                  <li>Mentored team of 5 junior developers</li>
-                  <li>Improved system performance by 40%</li>
+                  <li>
+                    Evaluate marketing campaigns: reach, response and impact
+                    analysis to steer the next ones
+                  </li>
+                </ul>
+                <ul class="mt-4 text-gray-600 list-disc pl-4 space-y-1" data-lang="fr">
+                  <li>
+                    Requêtes de ciblage pour les campagnes multicanales&nbsp;:
+                    emailing, SMS, messages vocaux, courrier et PDF déposés dans
+                    le compte ameli
+                  </li>
+                  <li>
+                    Évaluation des campagnes marketing&nbsp;: portée, taux de
+                    retour et analyse d’impact pour orienter les suivantes
+                  </li>
                 </ul>
               </div>
               <div class="mb-8 relative timeline-dot timeline-line">
-                <h3 class="text-lg font-semibold">Software Engineer</h3>
-                <p class="text-secondary">InnovateTech • 2018 - 2021</p>
-                <ul class="mt-4 text-gray-600 list-disc pl-4">
-                  <li>Developed and maintained multiple web applications</li>
-                  <li>Implemented CI/CD pipelines</li>
-                  <li>Reduced deployment time by 60%</li>
+                <h3 class="text-lg font-semibold"><span data-lang="en">Team &amp; Network Management</span><span data-lang="fr">Management d’équipe et animation de réseau</span></h3>
+                <p class="text-secondary"><span data-lang="en">CPAM · In-house</span><span data-lang="fr">CPAM · En interne</span></p>
+                <ul class="mt-4 text-gray-600 list-disc pl-4 space-y-1" data-lang="en">
+                  <li>Manage a team</li>
+                  <li>Lead and coordinate the internal network of correspondents</li>
+                </ul>
+                <ul class="mt-4 text-gray-600 list-disc pl-4 space-y-1" data-lang="fr">
+                  <li>Management d’une équipe</li>
+                  <li>Animation et coordination du réseau interne de correspondants</li>
                 </ul>
               </div>
               <div class="relative timeline-dot">
-                <h3 class="text-lg font-semibold">Junior Developer</h3>
-                <p class="text-secondary">StartUp Inc • 2016 - 2018</p>
-                <ul class="mt-4 text-gray-600 list-disc pl-4">
-                  <li>Built responsive web interfaces</li>
-                  <li>Collaborated with design team</li>
-                  <li>Participated in code reviews</li>
+                <h3 class="text-lg font-semibold"><span data-lang="en">Internal Tools &amp; Intranet</span><span data-lang="fr">Outils internes et intranet</span></h3>
+                <p class="text-secondary"><span data-lang="en">CPAM · In-house</span><span data-lang="fr">CPAM · En interne</span></p>
+                <ul class="mt-4 text-gray-600 list-disc pl-4 space-y-1" data-lang="en">
+                  <li>
+                    Built and maintained the internal site on WordPress, then
+                    migrated it to Microsoft SharePoint
+                  </li>
+                  <li>
+                    Developed Python tools to clean and verify employer contact
+                    data, filling the gap left by having no database to track
+                    email delivery failures
+                  </li>
+                </ul>
+                <ul class="mt-4 text-gray-600 list-disc pl-4 space-y-1" data-lang="fr">
+                  <li>
+                    Création et maintenance du site interne sous WordPress, puis
+                    migration vers Microsoft SharePoint
+                  </li>
+                  <li>
+                    Développement d’outils Python pour fiabiliser les données de
+                    contact des employeurs, faute de base de données pour gérer
+                    les échecs d’envoi d’emails
+                  </li>
                 </ul>
               </div>
             </div>
           </section>
 
           <section class="bg-white rounded-lg shadow-sm p-8">
-            <h2 class="text-2xl font-semibold mb-6">Projects</h2>
+            <h2 class="text-2xl font-semibold mb-6"><span data-lang="en">Projects</span><span data-lang="fr">Projets</span></h2>
             <div class="grid grid-cols-2 gap-6">
               <div class="border border-gray-200 rounded-lg p-4">
-                <h3 class="font-semibold">E-commerce Platform</h3>
-                <p class="text-gray-600 mt-2">
-                  A full-stack e-commerce solution with microservices
-                  architecture
+                <h3 class="font-semibold">Intranet · WordPress → SharePoint</h3>
+                <p class="text-gray-600 mt-2" data-lang="en">
+                  Designed and ran the internal site on WordPress, then led its
+                  migration to Microsoft SharePoint.
                 </p>
-                <div class="flex gap-2 mt-4">
-                  <span
-                    class="px-2 py-1 bg-blue-100 text-blue-800 rounded text-sm"
-                    >React</span
-                  >
-                  <span
-                    class="px-2 py-1 bg-green-100 text-green-800 rounded text-sm"
-                    >Node.js</span
-                  >
-                  <span
-                    class="px-2 py-1 bg-purple-100 text-purple-800 rounded text-sm"
-                    >Docker</span
-                  >
+                <p class="text-gray-600 mt-2" data-lang="fr">
+                  Conception et animation du site interne sous WordPress, puis
+                  pilotage de sa migration vers Microsoft SharePoint.
+                </p>
+                <div class="flex flex-wrap gap-2 mt-4">
+                  <span class="px-2 py-1 bg-blue-100 text-blue-800 rounded text-sm">WordPress</span>
+                  <span class="px-2 py-1 bg-blue-100 text-blue-800 rounded text-sm">SharePoint</span>
+                  <span class="px-2 py-1 bg-blue-100 text-blue-800 rounded text-sm">Migration</span>
                 </div>
               </div>
               <div class="border border-gray-200 rounded-lg p-4">
-                <h3 class="font-semibold">Analytics Dashboard</h3>
-                <p class="text-gray-600 mt-2">
-                  Real-time analytics dashboard for monitoring system metrics
+                <h3 class="font-semibold"><span data-lang="en">Employer Data Reliability</span><span data-lang="fr">Fiabilisation des données employeurs</span></h3>
+                <p class="text-gray-600 mt-2" data-lang="en">
+                  Python tools to detect and fix bad employer email addresses
+                  when no database existed to manage delivery failures.
                 </p>
-                <div class="flex gap-2 mt-4">
-                  <span
-                    class="px-2 py-1 bg-blue-100 text-blue-800 rounded text-sm"
-                    >Vue.js</span
-                  >
-                  <span
-                    class="px-2 py-1 bg-red-100 text-red-800 rounded text-sm"
-                    >Redis</span
-                  >
-                  <span
-                    class="px-2 py-1 bg-yellow-100 text-yellow-800 rounded text-sm"
-                    >AWS</span
-                  >
+                <p class="text-gray-600 mt-2" data-lang="fr">
+                  Outils Python pour détecter et corriger les adresses email
+                  employeurs erronées, en l’absence de base de données pour
+                  gérer les échecs d’envoi.
+                </p>
+                <div class="flex flex-wrap gap-2 mt-4">
+                  <span class="px-2 py-1 bg-blue-100 text-blue-800 rounded text-sm">Python</span>
+                  <span class="px-2 py-1 bg-blue-100 text-blue-800 rounded text-sm"><span data-lang="en">Data quality</span><span data-lang="fr">Qualité des données</span></span>
+                  <span class="px-2 py-1 bg-blue-100 text-blue-800 rounded text-sm"><span data-lang="en">Email bounces</span><span data-lang="fr">Rejets d’emails</span></span>
                 </div>
               </div>
             </div>
@@ -205,128 +301,58 @@
             <div class="space-y-4">
               <div class="flex items-center gap-3">
                 <i
-                  class="ri-mail-line w-5 h-5 flex items-center justify-center text-primary"
-                ></i>
-                <span class="text-gray-600">john.anderson@email.com</span>
-              </div>
-              <div class="flex items-center gap-3">
-                <i
-                  class="ri-phone-line w-5 h-5 flex items-center justify-center text-primary"
-                ></i>
-                <span class="text-gray-600">+1 (555) 123-4567</span>
-              </div>
-              <div class="flex items-center gap-3">
-                <i
                   class="ri-map-pin-line w-5 h-5 flex items-center justify-center text-primary"
                 ></i>
-                <span class="text-gray-600">San Francisco, CA</span>
+                <span class="text-gray-600">France</span>
               </div>
             </div>
             <div class="flex gap-4 mt-6">
               <a
-                href="#"
+                href="https://github.com/Visz"
                 class="w-8 h-8 flex items-center justify-center text-secondary hover:text-primary transition cursor-pointer"
-              >
-                <i class="ri-linkedin-line"></i>
-              </a>
-              <a
-                href="#"
-                class="w-8 h-8 flex items-center justify-center text-secondary hover:text-primary transition cursor-pointer"
+                aria-label="GitHub"
               >
                 <i class="ri-github-line"></i>
               </a>
-              <a
-                href="#"
-                class="w-8 h-8 flex items-center justify-center text-secondary hover:text-primary transition cursor-pointer"
-              >
-                <i class="ri-twitter-line"></i>
-              </a>
-            </div>
-          </section>
-          <section class="bg-white rounded-lg shadow-sm p-8 mb-8">
-            <h2 class="text-2xl font-semibold mb-6">Skills</h2>
-            <div class="space-y-4">
-              <div>
-                <div class="flex justify-between mb-1">
-                  <span class="text-gray-700">JavaScript</span>
-                  <span class="text-gray-600">95%</span>
-                </div>
-                <div class="h-2 bg-gray-200 rounded">
-                  <div
-                    class="h-2 bg-primary rounded skill-bar"
-                    style="width: 95%"
-                  ></div>
-                </div>
-              </div>
-              <div>
-                <div class="flex justify-between mb-1">
-                  <span class="text-gray-700">React</span>
-                  <span class="text-gray-600">90%</span>
-                </div>
-                <div class="h-2 bg-gray-200 rounded">
-                  <div
-                    class="h-2 bg-primary rounded skill-bar"
-                    style="width: 90%"
-                  ></div>
-                </div>
-              </div>
-              <div>
-                <div class="flex justify-between mb-1">
-                  <span class="text-gray-700">Node.js</span>
-                  <span class="text-gray-600">85%</span>
-                </div>
-                <div class="h-2 bg-gray-200 rounded">
-                  <div
-                    class="h-2 bg-primary rounded skill-bar"
-                    style="width: 85%"
-                  ></div>
-                </div>
-              </div>
-              <div>
-                <div class="flex justify-between mb-1">
-                  <span class="text-gray-700">Python</span>
-                  <span class="text-gray-600">80%</span>
-                </div>
-                <div class="h-2 bg-gray-200 rounded">
-                  <div
-                    class="h-2 bg-primary rounded skill-bar"
-                    style="width: 80%"
-                  ></div>
-                </div>
-              </div>
             </div>
           </section>
 
           <section class="bg-white rounded-lg shadow-sm p-8 mb-8">
-            <h2 class="text-2xl font-semibold mb-6">Languages</h2>
-            <div class="space-y-4">
-              <div class="flex justify-between items-center">
-                <span class="text-gray-700">English</span>
-                <span class="text-sm text-gray-600">Native</span>
-              </div>
-              <div class="flex justify-between items-center">
-                <span class="text-gray-700">Spanish</span>
-                <span class="text-sm text-gray-600">Professional</span>
-              </div>
-              <div class="flex justify-between items-center">
-                <span class="text-gray-700">French</span>
-                <span class="text-sm text-gray-600">Intermediate</span>
-              </div>
+            <h2 class="text-2xl font-semibold mb-6"><span data-lang="en">Skills</span><span data-lang="fr">Compétences</span></h2>
+            <div class="flex flex-wrap gap-2" data-lang="en">
+              <span class="px-2 py-1 bg-blue-100 text-blue-800 rounded text-sm">Targeting queries</span>
+              <span class="px-2 py-1 bg-blue-100 text-blue-800 rounded text-sm">Campaign evaluation</span>
+              <span class="px-2 py-1 bg-blue-100 text-blue-800 rounded text-sm">Multichannel (email, SMS, voice, mail)</span>
+              <span class="px-2 py-1 bg-blue-100 text-blue-800 rounded text-sm">Python</span>
+              <span class="px-2 py-1 bg-blue-100 text-blue-800 rounded text-sm">Data quality</span>
+              <span class="px-2 py-1 bg-blue-100 text-blue-800 rounded text-sm">SharePoint</span>
+              <span class="px-2 py-1 bg-blue-100 text-blue-800 rounded text-sm">WordPress</span>
+              <span class="px-2 py-1 bg-blue-100 text-blue-800 rounded text-sm">Team management</span>
+              <span class="px-2 py-1 bg-blue-100 text-blue-800 rounded text-sm">Network coordination</span>
+            </div>
+            <div class="flex flex-wrap gap-2" data-lang="fr">
+              <span class="px-2 py-1 bg-blue-100 text-blue-800 rounded text-sm">Requêtes de ciblage</span>
+              <span class="px-2 py-1 bg-blue-100 text-blue-800 rounded text-sm">Évaluation de campagnes</span>
+              <span class="px-2 py-1 bg-blue-100 text-blue-800 rounded text-sm">Multicanal (email, SMS, vocal, courrier)</span>
+              <span class="px-2 py-1 bg-blue-100 text-blue-800 rounded text-sm">Python</span>
+              <span class="px-2 py-1 bg-blue-100 text-blue-800 rounded text-sm">Qualité des données</span>
+              <span class="px-2 py-1 bg-blue-100 text-blue-800 rounded text-sm">SharePoint</span>
+              <span class="px-2 py-1 bg-blue-100 text-blue-800 rounded text-sm">WordPress</span>
+              <span class="px-2 py-1 bg-blue-100 text-blue-800 rounded text-sm">Management d’équipe</span>
+              <span class="px-2 py-1 bg-blue-100 text-blue-800 rounded text-sm">Animation de réseau</span>
             </div>
           </section>
 
           <section class="bg-white rounded-lg shadow-sm p-8">
-            <h2 class="text-2xl font-semibold mb-6">Education</h2>
-            <div class="space-y-6">
-              <div>
-                <h3 class="font-semibold">Master of Computer Science</h3>
-                <p class="text-secondary">Stanford University</p>
-                <p class="text-gray-600 text-sm">2014 - 2016</p>
+            <h2 class="text-2xl font-semibold mb-6"><span data-lang="en">Languages</span><span data-lang="fr">Langues</span></h2>
+            <div class="space-y-4">
+              <div class="flex justify-between items-center">
+                <span class="text-gray-700"><span data-lang="en">French</span><span data-lang="fr">Français</span></span>
+                <span class="text-sm text-gray-600"><span data-lang="en">Bilingual</span><span data-lang="fr">Bilingue</span></span>
               </div>
-              <div>
-                <h3 class="font-semibold">Bachelor of Engineering</h3>
-                <p class="text-secondary">MIT</p>
-                <p class="text-gray-600 text-sm">2010 - 2014</p>
+              <div class="flex justify-between items-center">
+                <span class="text-gray-700"><span data-lang="en">English</span><span data-lang="fr">Anglais</span></span>
+                <span class="text-sm text-gray-600"><span data-lang="en">Bilingual</span><span data-lang="fr">Bilingue</span></span>
               </div>
             </div>
           </section>
@@ -338,9 +364,10 @@
       <div class="max-w-5xl mx-auto px-4 py-6">
         <div class="flex justify-between items-center">
           <p class="text-gray-600">
-            © 2025 Felix Boulier. All rights reserved.
+            <span data-lang="en">© 2026 Felix Boulier. All rights reserved.</span>
+            <span data-lang="fr">© 2026 Felix Boulier. Tous droits réservés.</span>
           </p>
-          <p class="text-gray-600">Last updated: March 9, 2025</p>
+          <p class="text-gray-600"><span data-lang="en">Last updated: December 2026</span><span data-lang="fr">Dernière mise à jour&nbsp;: décembre 2026</span></p>
         </div>
       </div>
     </footer>
